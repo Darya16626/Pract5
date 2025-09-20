@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Панель Администратора - Аксессуары для геймеров</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI&display=swap');
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a1a, #2d2d5c);
+            color: #f0f0f0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        header {
+            background-color: #7b61ff;
+            padding: 20px 30px;
+            color: white;
+            text-align: center;
+            font-size: 2.4em;
+            font-weight: 900;
+            letter-spacing: 3px;
+            box-shadow: 0 5px 20px rgba(123, 97, 255, 0.7);
+            position: relative;
+            z-index: 10;
+            user-select: none;
+            text-transform: uppercase;
+            font-family: 'Segoe UI Black', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        nav {
+            background-color: #1f1f1f;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            box-shadow: 0 2px 8px rgba(123, 97, 255, 0.45);
+            position: relative;
+            z-index: 10;
+            user-select: none;
+        }
+
+        nav a {
+            color: #7b61ff;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 12px;
+            background-color: #121212;
+            box-shadow:
+                0 0 6px #7b61ffcc,
+                inset 0 0 8px #7b61ff99;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 100%;
+            background: rgba(123, 97, 255, 0.3);
+            transform: translate(-50%, -50%) rotate(45deg);
+            transition: width 0.4s ease;
+            z-index: 0;
+            border-radius: 12px;
+        }
+
+        nav a:hover::before {
+            width: 200%;
+        }
+
+        nav a:hover {
+            background-color: #7b61ff;
+            color: white;
+            box-shadow:
+                0 0 15px #7b61ff,
+                inset 0 0 20px #fff;
+            border-color: white;
+        }
+
+        /* Floating animated glowing orbs */
+
+        .glowing-orb {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, #7b61ff90, transparent 70%);
+            filter: drop-shadow(0 0 10px #7b61ffcc);
+            opacity: 0.5;
+            pointer-events: none;
+            animation-timing-function: ease-in-out;
+            z-index: 1;
+        }
+        .orb-1 {
+            width: 120px;
+            height: 120px;
+            top: 15%;
+            left: 5%;
+            animation: floatOrbUpDown 7s infinite alternate;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 80px;
+            height: 80px;
+            top: 75%;
+            left: 35%;
+            background: radial-gradient(circle at center, #ff61a0cc, transparent 80%);
+            filter: drop-shadow(0 0 12px #ff61a0cc);
+            animation: floatOrbLeftRight 6s infinite alternate;
+            animation-delay: 1.8s;
+        }
+        .orb-3 {
+            width: 160px;
+            height: 160px;
+            top: 40%;
+            left: 82%;
+            background: radial-gradient(circle at center, #61ffca90, transparent 75%);
+            filter: drop-shadow(0 0 14px #61ffcaaa);
+            animation: floatOrbUpDown 8s infinite alternate;
+            animation-delay: 2.5s;
+        }
+        .orb-4 {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 70%;
+            background: radial-gradient(circle at center, #ffdb6199, transparent 75%);
+            filter: drop-shadow(0 0 12px #ffdb6199);
+            animation: floatOrbLeftRight 7.5s infinite alternate;
+            animation-delay: 3.2s;
+        }
+        .orb-5 {
+            width: 90px;
+            height: 90px;
+            top: 60%;
+            left: 70%;
+            background: radial-gradient(circle at center, #ff906699, transparent 75%);
+            filter: drop-shadow(0 0 10px #ff906699);
+            animation: floatOrbSpin 10s linear infinite;
+            animation-delay: 1s;
+        }
+
+        @keyframes floatOrbUpDown {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-40px); }
+        }
+
+        @keyframes floatOrbLeftRight {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(40px); }
+        }
+
+        @keyframes floatOrbSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+            padding: 60px 70px;
+            min-height: 75vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .decorative-text {
+            font-size: 2.8em;
+            font-weight: 900;
+            color: #cbd7ff;
+            text-align: center;
+            user-select: none;
+            letter-spacing: 3px;
+            line-height: 1.3;
+            max-width: 700px;
+            text-shadow:
+                0 0 10px #7b61ffcc,
+                0 0 25px #7b61ffbb;
+            font-family: 'Segoe UI Black', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 700px) {
+            nav {
+                gap: 18px;
+                padding: 12px 15px;
+            }
+            nav a {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+            main {
+                padding: 30px 20px;
+            }
+            .decorative-text {
+                font-size: 1.9em;
+                max-width: 90vw;
+                letter-spacing: 2px;
+            }
+            .glowing-orb {
+                opacity: 0.35;
+            }
+        }
+        @media (max-width: 400px) {
+            nav {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>Панель Администратора</header>
+<nav>
+    <a th:href="@{/admin/clients}">Клиенты</a>
+    <a th:href="@{/admin/products}">Товары</a>
+</nav>
+
+<div class="glowing-orb orb-1"></div>
+<div class="glowing-orb orb-2"></div>
+<div class="glowing-orb orb-3"></div>
+<div class="glowing-orb orb-4"></div>
+<div class="glowing-orb orb-5"></div>
+
+<main>
+    <div class="decorative-text">
+        Добро пожаловать в панель управления.<br/>
+        <br/>
+        Наслаждайтесь атмосферой геймерских аксессуаров и современного дизайна!
+    </div>
+</main>
+</body>
+</html>
+

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Каталог товаров</title>
+    <style>
+        body { background-color: #121212; color: #f0f0f0; font-family: Arial, sans-serif; padding: 20px; }
+        form.filter { margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+        label { display: flex; flex-direction: column; font-weight: bold; }
+        select, input { padding: 5px; border-radius: 5px; border: none; min-width: 150px; }
+        button { background-color: #7b61ff; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 5px; }
+        button:hover { background-color: #5a44cc; }
+        .product-list { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .product-card {
+            background-color: #1f1f1f;
+            border: 1px solid #7b61ff;
+            border-radius: 12px;
+            width: 240px;
+            box-sizing: border-box;
+            text-align: center;
+            cursor: default;
+            transition: transform 0.2s ease;
+        }
+        .product-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #7b61ff;
+        }
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            border-bottom: 1px solid #7b61ff;
+            border-radius: 12px 12px 0 0;
+            background: #2a2a2a;
+        }
+        .product-card h3 {
+            margin: 12px 0 6px;
+        }
+        .product-description {
+            font-size: 0.9em;
+            color: #ccc;
+            padding: 0 10px;
+            min-height: 45px;
+        }
+        .product-price {
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 1.1em;
+            color: #e0e0ff;
+        }
+        .product-stock, .product-color {
+            font-style: italic;
+            font-size: 0.85em;
+            margin-top: 4px;
+            color: #aaa;
+        }
+        .btn-cart, .btn-fav, .btn-back {
+            background-color: #7b61ff;
+            border: none;
+            color: white;
+            padding: 6px 15px;
+            margin: 5px 3px 15px 3px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-fav {
+            background-color: #ff69b4;
+        }
+        .btn-back {
+            margin-bottom: 20px;
+            font-size: 1.0em;
+        }
+        .btn-cart:hover {
+            background-color: #5a44cc;
+        }
+        .btn-fav:hover {
+            background-color: #e04ca0;
+        }
+        .btn-back:hover {
+            background-color: #5a44cc;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Интернет-магазин "Аксессуары для геймеров"</h1>
+    <nav>
+        <a class="catalog-button" href="/products">Каталог</a>
+        <button onclick="location.href='/cart'">Корзина</button>
+        <button onclick="location.href='/favorites'">Избранное</button>
+        <button onclick="location.href='/balance'">Баланс</button>
+    </nav>
+</header>
+<h1>Каталог товаров</h1>
+
+<button class="btn-back" onclick="window.location.href='/user/dashboard'">← Назад на главную</button>
+
+
+<form method="get" class="filter" th:action="@{/products}">
+    <!-- Фильтры: как в вашем шаблоне из вопроса -->
+    <label>Поиск по названию:
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Введите название" />
+    </label>
+    <label>Категория:
+        <select name="categoryId" >
+            <option value="" th:selected="${selectedCategoryId == null}">Все</option>
+            <option th:each="cat : ${categories}"
+                    th:value="${cat.id}"
+                    th:text="${cat.name}"
+                    th:selected="${cat.id == selectedCategoryId}">
+            </option>
+        </select>
+    </label>
+    <label>Цена от:
+        <input type="number" step="0.01" min="0" name="minPrice" th:value="${minPrice}" />
+    </label>
+    <label>Цена до:
+        <input type="number" step="0.01" min="0" name="maxPrice" th:value="${maxPrice}" />
+    </label>
+    <label>Цвет:
+        <select name="color">
+            <option value="" th:selected="${selectedColor == null}">Все</option>
+            <option th:each="c : ${colors}"
+                    th:value="${c}"
+                    th:selected="${c == selectedColor}"
+                    th:attr="class=${'color-' + #strings.toLowerCase(c)}">
+                <span class="color-option">
+                    <span class="color-swatch" th:style="'background-color:' + ${c.toLowerCase()}"></span>
+                    <span th:text="${c}">Цвет</span>
+                </span>
+            </option>
+        </select>
+    </label>
+
+    <button type="submit">Фильтровать</button>
+</form>
+
+<section class="product-list" aria-label="Список товаров">
+    <div th:each="prod : ${products}" class="product-card">
+        <a th:href="@{'/products/' + ${prod.id}}" style="text-decoration:none; color: inherit;">
+            <img th:if="${prod.imageFilename != null}" th:src="@{${prod.imageFilename}}" alt="Изображение товара" class="product-image"/>
+            <h3 th:text="${prod.name}">Название товара</h3>
+        </a>
+        <p class="product-description" th:text="${prod.description}">Описание товара</p>
+        <div class="product-price" th:text="'Цена: ' + ${prod.price} + ' ₽'">Цена</div>
+        <div class="product-stock" th:text="'В наличии: ' + ${prod.stock} + ' шт.'">Сток</div>
+        <div class="product-color" th:text="'Цвет: ' + ${prod.color}">Цвет</div>
+
+        <form th:action="@{'/products/' + ${prod.id} + '/add-to-cart'}" method="post" style="display:inline;">
+            <label>
+                Количество:
+                <input type="number" name="quantity" value="1" min="1"
+                       th:attr="max=${prod.stock}" required style="width: 60px;"/>
+            </label>
+            <button class="btn-cart" type="submit">В корзину</button>
+        </form>
+
+        <form th:action="@{'/products/' + ${prod.id} + '/add-to-favorites'}" method="post" style="display:inline;">
+            <button class="btn-fav" type="submit">В избранное</button>
+        </form>
+    </div>
+</section>
+
+
+</body>
+</html>
+
+
+

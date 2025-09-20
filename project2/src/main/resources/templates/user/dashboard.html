@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Главная - Аксессуары для геймеров</title>
+    <style>
+        /* Базовые настройки */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #f0f0f0;
+            overflow-x: hidden;
+        }
+        header {
+            background-color: #1f1f1f;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #7b61ff;
+        }
+        header h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: 1.5px;
+            color: #7b61ff;
+        }
+        nav a.catalog-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #7b61ff, #5a44cc);
+            border-radius: 30px;
+            padding: 12px 30px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(123, 97, 255, 0.6);
+            transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
+            user-select: none;
+        }
+        nav a.catalog-button:hover,
+        nav a.catalog-button:focus {
+            background: linear-gradient(135deg, #5a44cc, #3d2eaa);
+            box-shadow: 0 6px 20px rgba(90, 68, 204, 0.8);
+            transform: scale(1.05);
+            outline: none;
+        }
+        nav button {
+            background-color: #7b61ff;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            margin-left: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        nav button:hover {
+            background-color: #5a44cc;
+        }
+        main {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* Блок с основными операциями */
+        .operations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        .operation-card {
+            background: #1f1f1f;
+            border: 2px solid #7b61ff;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 20px;
+            color: #ddd;
+            box-shadow: 0 0 15px transparent;
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .operation-card:hover {
+            box-shadow: 0 0 25px #7b61ff;
+            transform: translateY(-8px) scale(1.05);
+            color: white;
+        }
+        .operation-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 3px #7b61ff);
+            transition: filter 0.3s ease;
+        }
+        .operation-card:hover img {
+            filter: drop-shadow(0 0 8px #b38aff);
+        }
+        .operation-card h3 {
+            margin: 0 0 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .operation-card p {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            text-align: center;
+            flex-grow: 1;
+        }
+        /* Стили карточек товаров */
+        .product-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 60px;
+        }
+        .product-card {
+            background-color: #1f1f1f;
+            border: 1px solid #7b61ff;
+            border-radius: 12px;
+            width: 240px;
+            box-sizing: border-box;
+            text-align: center;
+            cursor: default;
+            transition: transform 0.2s ease;
+            outline: none;
+            padding-bottom: 15px;
+        }
+        .product-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #7b61ff;
+        }
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            border-bottom: 1px solid #7b61ff;
+            border-radius: 12px 12px 0 0;
+            background: #2a2a2a;
+        }
+        .product-card h3 {
+            margin: 12px 0 6px;
+        }
+        .product-description {
+            font-size: 0.9em;
+            color: #ccc;
+            padding: 0 10px;
+            min-height: 45px;
+        }
+        .product-price {
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 1.1em;
+            color: #e0e0ff;
+        }
+        .product-stock, .product-color {
+            font-style: italic;
+            font-size: 0.85em;
+            margin-top: 4px;
+            color: #aaa;
+        }
+        /* Кнопки добавления товаров */
+        .btn-cart, .btn-fav {
+            background-color: #7b61ff;
+            border: none;
+            color: white;
+            padding: 6px 15px;
+            margin: 5px 3px 15px 3px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-fav {
+            background-color: #ff69b4;
+        }
+        .btn-cart:hover {
+            background-color: #5a44cc;
+        }
+        .btn-fav:hover {
+            background-color: #e04ca0;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Интернет-магазин "Аксессуары для геймеров"</h1>
+    <nav>
+        <a class="catalog-button" href="/products">Каталог</a>
+        <button onclick="location.href='/cart'">Корзина</button>
+        <button onclick="location.href='/favorites'">Избранное</button>
+        <button onclick="location.href='/balance'">Баланс</button>
+    </nav>
+</header>
+<main>
+    <section class="operations" aria-label="Рекламные предложения">
+        <div class="operation-card" onclick="alert('Ознакомьтесь с нашим выбором игровых клавиатур!')" role="button" tabindex="0"
+             onkeypress="if(event.key==='Enter') this.click();">
+            <img src="https://avatars.mds.yandex.net/i?id=c62a830114267945b12f6e282a831dc3_l-9181674-images-thumbs&n=13" alt="Игровые клавиатуры"/>
+            <h3>Игровые клавиатуры</h3>
+            <p>Механические и мембранные клавиатуры с подсветкой и быстрой реакцией.</p>
+        </div>
+        <div class="operation-card" onclick="alert('Погрузитесь в мир точных игровых мышек!')" role="button" tabindex="0"
+             onkeypress="if(event.key==='Enter') this.click();">
+            <img src="https://avatars.mds.yandex.net/i?id=d69b6855b049d86bc8462e2daacfc753_l-4535989-images-thumbs&n=13" alt="Игровые мыши"/>
+            <h3>Игровые мыши</h3>
+            <p>Высокоточные мыши с эргономикой и настраиваемыми кнопками для любой игры.</p>
+        </div>
+        <div class="operation-card" onclick="alert('Узнайте о мощных игровых компьютерах!')" role="button" tabindex="0"
+             onkeypress="if(event.key==='Enter') this.click();">
+            <img src="https://64.media.tumblr.com/3c3185539399219b661b5e27a5735d28/836d318deb8b3d35-26/s1280x1920/4b1385603dfcca369d5e503093e33b5eab1f2157.pnj" alt="Игровые компьютеры"/>
+            <h3>Игровые компьютеры</h3>
+            <p>Мощные и стильные ПК с современными комплектующими для максимального комфорта.</p>
+        </div>
+        <div class="operation-card" onclick="alert('Погрузитесь в игровой процесс с игровыми наушниками!')" role="button" tabindex="0"
+             onkeypress="if(event.key==='Enter') this.click();">
+            <img src="https://avatars.mds.yandex.net/i?id=18cbb92faf09cd681fcf85f67ad55ad4_sr-4730430-images-thumbs&n=13" alt="Игровые гарнитуры"/>
+            <h3>Игровые гнаушники</h3>
+            <p>Качественный звук и комфорт для погружения в игровой процесс.</p>
+        </div>
+    </section>
+
+    <section class="product-list" aria-label="Список товаров">
+        <div th:each="prod : ${products}" class="product-card">
+            <a th:href="@{'/products/' + ${prod.id}}">
+                <img th:if="${prod.imageFilename != null}" th:src="@{${prod.imageFilename}}" alt="Изображение товара" class="product-image"/>
+                <h3 th:text="${prod.name}">Название товара</h3>
+            </a>
+            <p class="product-description" th:text="${prod.description}">Описание товара</p>
+            <div class="product-price" th:text="'Цена: ' + ${prod.price} + ' ₽'">Цена</div>
+            <div class="product-stock" th:text="'В наличии: ' + ${prod.stock} + ' шт.'">Сток</div>
+            <div class="product-color" th:text="'Цвет: ' + ${prod.color}">Цвет</div>
+
+            <form th:action="@{'/products/' + ${prod.id} + '/add-to-cart'}" method="post" style="display:inline;">
+                <button class="btn-cart" type="submit">В корзину</button>
+            </form>
+            <form th:action="@{'/products/' + ${prod.id} + '/add-to-favorites'}" method="post" style="display:inline;">
+                <button class="btn-fav" type="submit">В избранное</button>
+            </form>
+        </div>
+    </section>
+</main>
+<footer>
+    © 2025 Интернет-магазин "Аксессуары для геймеров"
+</footer>
+</body>
+</html>
+
+

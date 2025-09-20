@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title>Баланс пользователя</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+        background-color: #121212;
+        color: #f0f0f0;
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    header {
+        margin-bottom: 30px;
+    }
+    header h1 {
+        color: #7b61ff;
+        font-weight: 700;
+    }
+    form {
+        margin-bottom: 40px;
+    }
+    label {
+        font-weight: 600;
+    }
+    input[type=number] {
+        padding: 8px;
+        border-radius: 6px;
+        border: none;
+        width: 150px;
+        margin-right: 15px;
+        font-size: 1rem;
+    }
+    button {
+        background-color: #7b61ff;
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    button:hover {
+        background-color: #5a44cc;
+    }
+    .current-balance {
+        font-size: 1.2em;
+        margin-bottom: 30px;
+    }
+    .error-message {
+        color: #cc4444;
+        margin-bottom: 20px;
+    }
+    canvas {
+        background-color: #1f1f1f;
+        border: 2px solid #7b61ff;
+        border-radius: 12px;
+        padding: 10px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Баланс пользователя</h1>
+</header>
+
+<div class="current-balance">
+  Текущий баланс: <span th:text="${currentBalance} + ' ₽'">0 ₽</span>
+</div>
+
+<div th:if="${errorMessage != null}" class="error-message" th:text="${errorMessage}"></div>
+
+<form th:action="@{/balance/top-up}" method="post">
+  <label for="amount">Сумма пополнения (₽): </label>
+  <input type="number" id="amount" name="amount" min="1" step="1" required />
+  <button type="submit">Пополнить</button>
+</form>
+
+<h2>История пополнений</h2>
+<canvas id="topUpChart" width="800" height="400"></canvas>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+      const labels = /*[[${topUpDates}]]*/ [];
+      const data = /*[[${topUpAmounts}]]*/ [];
+
+      const ctx = document.getElementById('topUpChart').getContext('2d');
+      const topUpChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+              labels: labels,
+              datasets: [{
+                  label: 'Сумма пополнений, ₽',
+                  data: data,
+                  fill: false,
+                  borderColor: '#7b61ff',
+                  tension: 0.25,
+                  pointBackgroundColor: '#b38aff',
+                  pointRadius: 5,
+              }]
+          },
+          options: {
+              scales: {
+                  x: {
+                      title: {
+                          display: true,
+                          text: 'Дата'
+                      }
+                  },
+                  y: {
+                      title: {
+                          display: true,
+                          text: 'Сумма (₽)'
+                      },
+                      beginAtZero: true
+                  }
+              }
+          }
+      });
+  /*]]>*/
+</script>
+
+</body>
+<header>
+  <h1>Интернет-магазин "Аксессуары для геймеров"</h1>
+  <nav>
+    <a class="catalog-button" href="/products">Каталог</a>
+    <button onclick="location.href='/cart'">Корзина</button>
+    <button onclick="location.href='/favorites'">Избранное</button>
+    <button onclick="location.href='/balance'">Баланс</button>
+  </nav>
+</header>
+</html>

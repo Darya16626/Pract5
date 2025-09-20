@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Панель Администратора - Клиенты</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI&display=swap');
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a, #2d2d5c);
+            color: #f0f0f0;
+            margin: 0; padding: 40px;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #7b61ff;
+            text-shadow: 0 0 10px #7b61ffaa;
+            margin-bottom: 30px;
+            user-select: none;
+            user-select: none;
+        }
+
+        .form-container {
+            background: #1f1f1f;
+            padding: 40px 35px;
+            border-radius: 14px;
+            max-width: 500px;
+            margin: 0 auto 50px;
+            box-shadow: 0 0 25px #7b61ffbb;
+            position: relative;
+            overflow: hidden;
+        }
+        .form-container::before {
+            content: "";
+            position: absolute;
+            top: -40px;
+            left: -40px;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at center, #7b61ff44, transparent 70%);
+            filter: blur(40px);
+            animation: floatUpDown 6s ease-in-out infinite alternate;
+            z-index: 0;
+            border-radius: 50%;
+        }
+        .form-container::after {
+            content: "";
+            position: absolute;
+            bottom: -30px;
+            right: -30px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at center, #ff61a099, transparent 80%);
+            filter: blur(30px);
+            animation: floatLeftRight 5s ease-in-out infinite alternate;
+            z-index: 0;
+            border-radius: 50%;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: 600;
+            position: relative;
+            z-index: 2;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 8px;
+            background: #121212;
+            color: #f0f0f0;
+            font-size: 1.05em;
+            box-shadow: inset 0 0 8px #7b61ff66;
+            transition: box-shadow 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            box-shadow: 0 0 10px #7b61ffcc;
+            background: #1a1a36;
+        }
+
+        .btn-submit {
+            margin-top: 30px;
+            background-color: #7b61ff;
+            border: none;
+            padding: 14px 0;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 14px;
+            width: 100%;
+            font-size: 1.2em;
+            box-shadow: 0 0 18px #7b61ffcc;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            user-select: none;
+            position: relative;
+            z-index: 2;
+        }
+        .btn-submit:hover {
+            background-color: #5a44cc;
+            box-shadow: 0 0 30px #5a44ccbb;
+        }
+
+        .error {
+            color: #cc4444;
+            margin-top: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+            user-select: none;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Back button */
+        .back-button {
+            display: inline-block;
+            margin-bottom: 30px;
+            background-color: #7b61ff;
+            color: white;
+            font-weight: 700;
+            padding: 12px 28px;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 25px #7b61ffbb;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+            user-select: none;
+            font-size: 1.1em;
+            letter-spacing: 1.2px;
+            position: relative;
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-button:hover {
+            background-color: #5a44cc;
+            box-shadow: 0 0 35px #5a44ccbb;
+        }
+        /* Back arrow */
+        .back-button svg {
+            width: 20px;
+            height: 20px;
+            stroke: white;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Animations for floating effect */
+        @keyframes floatUpDown {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-30px); }
+        }
+
+        @keyframes floatLeftRight {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(30px); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            body {
+                padding: 20px;
+            }
+            .form-container {
+                padding: 25px 20px;
+                max-width: 90vw;
+            }
+            .btn-submit {
+                font-size: 1em;
+                padding: 12px 0;
+            }
+            .back-button {
+                padding: 10px 22px;
+                font-size: 1em;
+            }
+            input[type="text"],
+            input[type="password"] {
+                font-size: 1em;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<a th:href="@{/admin/clients}" class="back-button" aria-label="Назад">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6" />
+    </svg>
+    Назад
+</a>
+
+<div class="form-container">
+    <h2 th:text="${user != null and user.id != null} ? 'Редактировать клиента' : 'Создать клиента'">Форма клиента</h2>
+    <form th:action="${user != null and user.id != null} ? @{'/admin/clients/edit/' + ${user.id}} : @{/admin/clients/new}"
+          th:object="${user}" method="post" novalidate>
+        <label for="username">Имя пользователя:</label>
+        <input type="text" id="username" th:field="*{username}" placeholder="Введите имя пользователя" required/>
+        <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+
+        <label for="password"
+               th:text="${user != null and user.id == null} ? 'Пароль:' : 'Новый пароль (оставьте пустым для сохранения текущего) :'">
+            Пароль:
+        </label>
+        <input type="password" id="password" th:field="*{password}" placeholder="Введите пароль" th:required="${user != null and user.id == null}"/>
+        <button type="submit" class="btn-submit">Сохранить</button>
+    </form>
+</div>
+</body>
+</html>

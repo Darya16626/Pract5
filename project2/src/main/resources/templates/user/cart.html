@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Корзина</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #2a2a40, #121212);
+            color: #f0f0f0;
+            font-family: 'Montserrat', Arial, sans-serif;
+            padding: 25px 20px;
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #b594ff;
+            font-weight: 700;
+            font-size: 2.2rem;
+            letter-spacing: 1.6px;
+            text-shadow: 0 0 10px #7b61ffaa;
+            margin: 0;
+            user-select: text;
+        }
+
+        nav a, nav button {
+            color: #d4cfffcc;
+            background: transparent;
+            border: none;
+            margin-left: 15px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            user-select: none;
+        }
+
+        nav a:hover, nav button:hover {
+            color: #b594ff;
+            text-shadow: 0 0 8px #b594ffcc;
+        }
+
+        h1.page-title {
+            margin-bottom: 24px;
+            user-select: text;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: #b297ff;
+            text-shadow: 0 0 8px #7b61ff99;
+        }
+
+        .btn-back {
+            background-color: #7b61ff;
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            align-self: flex-start;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px #7b61ffcc;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.15s ease;
+            user-select: none;
+        }
+
+        .btn-back:hover {
+            background-color: #5a44cc;
+            box-shadow: 0 8px 28px #5a44cccc;
+            transform: translateY(-2px);
+        }
+
+        .btn-back:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 14px #3b2f99cc;
+        }
+
+        .current-balance {
+            margin-top: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #a0a0ffcc;
+            user-select: text;
+            text-align: right;
+        }
+
+        .error-message {
+            color: #f55a5a;
+            font-weight: 700;
+            margin: 22px 0;
+            background: #4a1f1f88;
+            padding: 10px 15px;
+            border-radius: 12px;
+            max-width: 400px;
+        }
+
+        .product-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 18px;
+        }
+
+        .product-card {
+            background: #1e1e38cc;
+            border: 2px solid #7b61ff;
+            border-radius: 16px;
+            width: 240px;
+            box-sizing: border-box;
+            text-align: center;
+            padding: 15px 12px;
+            position: relative;
+            box-shadow: 0 0 18px #7b61ffbb;
+            transition: box-shadow 0.3s ease, transform 0.25s ease;
+            user-select: text;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 0 36px #b595ffaa;
+            transform: translateY(-4px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            border-bottom: 2px solid #7b61ff;
+            border-radius: 16px 16px 0 0;
+            background: #2c2c3f;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .product-card h3 {
+            margin: 14px 0 8px;
+            font-weight: 700;
+            color: #d7cfffcc;
+            font-size: 1.1rem;
+            user-select: text;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-price {
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: #e0dfff;
+            margin-bottom: 10px;
+            user-select: text;
+        }
+
+        .product-quantity {
+            margin-bottom: 16px;
+        }
+
+        .product-quantity label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #c7bfffcc;
+            user-select: none;
+        }
+
+        .product-quantity input[type="number"] {
+            margin-left: 8px;
+            width: 60px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: none;
+            background-color: #3a3a6ccc;
+            color: #eee;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .product-quantity input[type="number"]:focus {
+            outline: none;
+            background-color: #5a59aaff;
+            box-shadow: 0 0 16px #7b61ffcc;
+            color: #fff;
+        }
+
+        .btn-remove {
+            background-color: #d14646;
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            box-shadow: 0 2px 12px #aa4444cc;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            user-select: none;
+        }
+
+        .btn-remove:hover {
+            background-color: #a82c2c;
+            box-shadow: 0 4px 18px #cc555555;
+        }
+
+        .total-price {
+            margin-top: 30px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #c5b3ff;
+            text-align: right;
+            user-select: text;
+            text-shadow: 0 0 8px #7b61ffaa;
+        }
+
+        .checkout-form {
+            margin-top: 36px;
+            background: #2b2b53cc;
+            padding: 26px 28px;
+            border-radius: 20px;
+            max-width: 440px;
+            align-self: flex-end;
+            box-shadow: 0 0 28px #7b61ffbb;
+        }
+
+        .checkout-form h2 {
+            font-weight: 700;
+            font-size: 1.9rem;
+            color: #b594ff;
+            margin-bottom: 22px;
+            user-select: none;
+            text-shadow: 0 0 10px #7b61ff99;
+            text-align: center;
+        }
+
+        .checkout-form form button {
+            width: 100%;
+            padding: 14px 0;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(45deg, #7b61ff, #b594ff);
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 6px 20px #7b61ffcc;
+            user-select: none;
+            transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.15s ease;
+        }
+
+        .checkout-form form button:hover {
+            background: linear-gradient(45deg, #9b84ff, #d4baff);
+            box-shadow: 0 10px 36px #b594ffdd;
+            transform: translateY(-3px);
+        }
+
+        .checkout-form form button:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 14px #7b61ffcc;
+        }
+
+        @media(max-width: 900px) {
+            .product-list {
+                justify-content: center;
+            }
+            .product-card, .checkout-form {
+                width: 100%;
+                max-width: 380px;
+            }
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+            nav {
+                width: 100%;
+                display: flex;
+                justify-content: flex-start;
+                gap: 14px;
+                flex-wrap: wrap;
+            }
+            .current-balance {
+                text-align: left;
+            }
+            .total-price {
+                text-align: left;
+                font-size: 1.4rem;
+            }
+            .checkout-form {
+                align-self: stretch;
+            }
+        }
+
+        @media(max-width: 480px) {
+            body {
+                padding: 20px 14px;
+            }
+            h1.page-title {
+                font-size: 1.4rem;
+            }
+            .btn-back {
+                padding: 10px 18px;
+                font-size: 0.95rem;
+            }
+            .product-card h3 {
+                font-size: 1rem;
+            }
+            .product-price {
+                font-size: 1.05rem;
+            }
+            .checkout-form h2 {
+                font-size: 1.5rem;
+            }
+            .checkout-form form button {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+
+    <script>
+        function confirmRemove(productId) {
+            if (confirm('Удалить товар из корзины?')) {
+                document.getElementById('remove-form-' + productId).submit();
+            }
+        }
+        function updateQuantity(productId) {
+            document.getElementById('quantity-form-' + productId).submit();
+        }
+    </script>
+</head>
+<body>
+<header>
+    <h1>Интернет-магазин "Аксессуары для геймеров"</h1>
+    <nav>
+        <a href="/products">Каталог</a>
+        <button onclick="location.href='/cart'">Корзина</button>
+        <button onclick="location.href='/favorites'">Избранное</button>
+        <button onclick="location.href='/balance'">Баланс</button>
+    </nav>
+</header>
+
+<h1 class="page-title">Ваша корзина</h1>
+<button class="btn-back" onclick="window.location.href='/user/dashboard'">← Назад на главную</button>
+<div class="current-balance">Текущий баланс: <span th:text="${currentBalance} + ' ₽'">0 ₽</span></div>
+<div th:if="${errorMessage != null}" class="error-message" th:text="${errorMessage}"></div>
+
+<div th:if="${#lists.isEmpty(cartItems)}" style="text-align:center; font-size:1.25rem; margin-top:40px;">
+    Корзина пуста.
+</div>
+
+<div class="product-list" th:if="${!#lists.isEmpty(cartItems)}">
+    <div th:each="item : ${cartItems}" class="product-card">
+        <a th:href="@{'/products/' + ${item.product.id}}" style="text-decoration:none;">
+            <img th:if="${item.product.imageFilename != null}" th:src="@{${item.product.imageFilename}}" alt="Изображение товара" class="product-image" />
+            <h3 th:text="${item.product.name}">Название товара</h3>
+        </a>
+        <div class="product-price" th:text="'Цена: ' + ${item.product.price} + ' ₽'">Цена</div>
+        <form th:id="'quantity-form-' + ${item.product.id}" th:action="@{/cart/update-quantity}" method="post" class="product-quantity">
+            <input type="hidden" name="productId" th:value="${item.product.id}" />
+            <label>Количество:
+                <input type="number" name="quantity" min="1" th:attr="max=${item.product.stock}" th:value="${item.quantity}" onchange="updateQuantity([[${item.product.id}]])" />
+            </label>
+        </form>
+        <form th:id="'remove-form-' + ${item.product.id}" th:action="@{/cart/remove}" method="post">
+            <input type="hidden" name="productId" th:value="${item.product.id}" />
+            <button type="button" class="btn-remove" th:onclick="'confirmRemove(' + ${item.product.id} + ')'">Удалить</button>
+        </form>
+    </div>
+</div>
+
+<div class="total-price" th:text="'Общая стоимость: ' + ${totalPrice} + ' ₽'"></div>
+
+<div th:if="${!#lists.isEmpty(cartItems)}" class="checkout-form">
+    <h2>Оформить заказ</h2>
+    <form th:action="@{/order/checkout}" method="post">
+        <button type="submit">Купить (спишется с баланса)</button>
+    </form>
+</div>
+
+</body>
+</html>
